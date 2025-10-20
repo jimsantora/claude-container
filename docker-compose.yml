@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  claude-code:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        TZ: ${TZ:-UTC}
+        CLAUDE_CODE_VERSION: ${CLAUDE_CODE_VERSION:-latest}
+    container_name: claude-code
+    image: claude-code:${CLAUDE_CODE_VERSION:-latest}
+    user: node
+    stdin_open: true
+    tty: true
+    environment:
+      - TZ=${TZ:-UTC}
+    volumes:
+      # Persist Claude config between sessions
+      - ${CLAUDE_CONFIG_DIR:-~/.claude-container}:/home/node/.claude
+      # Mount workspace (defaults to current directory)
+      - ${WORKSPACE_DIR:-.}:/workspace
+      # Persist command history
+      - claude-history:/commandhistory
+    working_dir: /workspace
+
+volumes:
+  claude-history:
